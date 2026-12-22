@@ -1319,3 +1319,18 @@ func TestV2CoreEventRelatedSingletonObject(t *testing.T) {
 		assert.Equal(t, "/v1/balance", related.URL)
 	})
 }
+
+// Test: an unregistered event type with no fallback callback returns an error
+// instead of panicking on the nil callback.
+func TestWithoutVerification_NilFallbackReturnsError(t *testing.T) {
+	client := NewClient("sk_test_1234", WithBackends(NewBackendsWithConfig(&BackendConfig{})))
+
+	handler := NewEventNotificationHandlerWithoutVerification(client, nil)
+
+	// No handler is registered for "llama.created", so dispatch reaches the
+	// fallback, which was not provided.
+	err := handler.Handle(context.TODO(), []byte(unknownEventPayload()))
+
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "no callback registered for event type")
+}

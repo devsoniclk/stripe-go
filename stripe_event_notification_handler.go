@@ -2761,6 +2761,12 @@ func (h *eventNotificationHandlerBase) dispatch(ctx context.Context, notif Event
 		details := UnhandledNotificationDetails{
 			IsKnownEventType: !isUnknownEventType,
 		}
+		if h.fallbackCallback == nil {
+			return fmt.Errorf(
+				"stripe: no callback registered for event type %q and no fallback callback was provided",
+				eventType,
+			)
+		}
 		return h.fallbackCallback(ctx, notif, clientWithContext, details)
 	}
 
